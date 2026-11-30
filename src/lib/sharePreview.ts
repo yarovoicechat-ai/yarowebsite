@@ -20,12 +20,38 @@ export async function loadSharePreview(kind: SharePreview['kind'], id: string): 
 }
 
 export function shareMetadata(preview: SharePreview): Metadata {
-  const title = preview.kind === 'room' ? `${preview.name} — Join me on Yaro` : `${preview.name} on Yaro`;
-  const description = preview.kind === 'room' ? `Room ID: ${preview.id}. Click the link to join me in Yaro!`
-    : `ID: ${preview.id}. Make new friends on Yaro — come and find me!`;
-  const url = `https://yaroapp.in/${preview.kind === 'room' ? 'room' : 'user'}/${encodeURIComponent(preview.id)}`;
-  return { metadataBase: new URL('https://yaroapp.in'), title: { absolute: title }, description,
-    alternates: { canonical: url }, robots: { index: false, follow: true },
-    openGraph: { type: 'website', siteName: 'Yaro', title, description, url, images: [{ url: preview.image, alt: preview.name }] },
-    twitter: { card: 'summary', title, description, images: [preview.image] } };
+  const isRoom = preview.kind === 'room';
+  const title = isRoom ? `Voice Room #${preview.id} — ${preview.name} | Yaro` : `${preview.name} (ID: ${preview.id}) on Yaro`;
+  const description = isRoom
+    ? `I'm in room ${preview.name} ID ${preview.id} in Yaro, click the link to join me!`
+    : `I made a lot of new friends in Yaro, so come and have a look. Download Yaro to find me! ${preview.name} | ID: ${preview.id}`;
+  const url = `https://yaroapp.in/${isRoom ? 'room' : 'user'}/${encodeURIComponent(preview.id)}`;
+  return {
+    metadataBase: new URL('https://yaroapp.in'),
+    title: { absolute: title },
+    description,
+    alternates: { canonical: url },
+    robots: { index: false, follow: true },
+    openGraph: {
+      type: 'website',
+      siteName: 'Yaro',
+      title,
+      description,
+      url,
+      images: [
+        {
+          url: preview.image,
+          alt: preview.name,
+          width: 600,
+          height: 600,
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: [preview.image],
+    },
+  };
 }
